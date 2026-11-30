@@ -14,56 +14,31 @@ import motor360.estructuras.Secuencia;
 import motor360.modelo.Maletin;
 import motor360.modelo.Repuesto;
 
-/**
- * Pestaña del departamento de insumos: inventario de maletines, pila de
- * maletines que esperan auditoría y pila de repuestos de alta rotación.
- *
- * @author Reynel Felipe Amezquita Puentes
- * @author Nancy Gabriela Jaimes Luna
- * @author Cristian Camilo Velosa Ortiz
- * @version 1.0
- */
 public class PanelInsumos extends PanelBase {
-
-	/** Versión de serialización de la clase. */
 	private static final long serialVersionUID = 1L;
 
-	/** Campo del código del maletín. */
 	private final JTextField txtCodigoMaletin;
 
-	/** Campo del contenido del maletín. */
 	private final JTextField txtContenidoMaletin;
 
-	/** Botón para registrar un maletín. */
 	private final JButton btnRegistrarMaletin;
 
-	/** Casilla para indicar que la auditoría reemplaza una pieza. */
 	private final JCheckBox chkReemplazarPieza;
 
-	/** Botón para auditar el maletín de la cima. */
 	private final JButton btnAuditar;
 
-	/** Campo del nombre del repuesto. */
 	private final JTextField txtRepuesto;
 
-	/** Botón para apilar un repuesto. */
 	private final JButton btnApilarRepuesto;
 
-	/** Botón para despachar el repuesto de la cima. */
 	private final JButton btnDespacharRepuesto;
 
-	/** Modelo de la tabla de maletines. */
 	private final ModeloTabla<Maletin> modeloMaletines;
 
-	/** Modelo de la tabla de la pila de auditoría. */
 	private final ModeloTabla<Maletin> modeloAuditoria;
 
-	/** Modelo de la tabla de la pila de repuestos. */
 	private final ModeloTabla<Repuesto> modeloRepuestos;
 
-	/**
-	 * Construye la pestaña con sus tres secciones.
-	 */
 	public PanelInsumos() {
 		txtCodigoMaletin = new JTextField(8);
 		txtContenidoMaletin = new JTextField(18);
@@ -110,13 +85,6 @@ public class PanelInsumos extends PanelBase {
 		add(centro, BorderLayout.CENTER);
 	}
 
-	/**
-	 * Muestra el inventario de maletines y las dos pilas.
-	 *
-	 * @param maletines inventario de maletines
-	 * @param auditoria pila de maletines en auditoría
-	 * @param repuestos pila de repuestos
-	 */
 	public void mostrarInsumos(Secuencia<Maletin> maletines, Secuencia<Maletin> auditoria,
 			Secuencia<Repuesto> repuestos) {
 		modeloMaletines.setDatos(maletines);
@@ -124,89 +92,43 @@ public class PanelInsumos extends PanelBase {
 		modeloRepuestos.setDatos(repuestos);
 	}
 
-	/**
-	 * Limpia el formulario de maletines.
-	 */
 	public void limpiarMaletin() {
 		txtCodigoMaletin.setText("");
 		txtContenidoMaletin.setText("");
 	}
 
-	/**
-	 * Limpia el campo de repuesto.
-	 */
 	public void limpiarRepuesto() {
 		txtRepuesto.setText("");
 	}
 
-	/**
-	 * Obtiene el código del maletín escrito.
-	 *
-	 * @return texto del campo código
-	 */
 	public String getCodigoMaletin() {
 		return txtCodigoMaletin.getText();
 	}
 
-	/**
-	 * Obtiene el contenido del maletín escrito.
-	 *
-	 * @return texto del campo contenido
-	 */
 	public String getContenidoMaletin() {
 		return txtContenidoMaletin.getText();
 	}
 
-	/**
-	 * Indica si la auditoría debe reemplazar una pieza.
-	 *
-	 * @return {@code true} si la casilla está marcada
-	 */
 	public boolean isReemplazarPieza() {
 		return chkReemplazarPieza.isSelected();
 	}
 
-	/**
-	 * Obtiene el nombre del repuesto escrito.
-	 *
-	 * @return texto del campo repuesto
-	 */
 	public String getNombreRepuesto() {
 		return txtRepuesto.getText();
 	}
 
-	/**
-	 * Obtiene el botón de registro de maletín.
-	 *
-	 * @return botón registrar maletín
-	 */
 	public JButton getBtnRegistrarMaletin() {
 		return btnRegistrarMaletin;
 	}
 
-	/**
-	 * Obtiene el botón de auditoría.
-	 *
-	 * @return botón auditar
-	 */
 	public JButton getBtnAuditar() {
 		return btnAuditar;
 	}
 
-	/**
-	 * Obtiene el botón para apilar repuestos.
-	 *
-	 * @return botón apilar
-	 */
 	public JButton getBtnApilarRepuesto() {
 		return btnApilarRepuesto;
 	}
 
-	/**
-	 * Obtiene el botón para despachar repuestos.
-	 *
-	 * @return botón despachar
-	 */
 	public JButton getBtnDespacharRepuesto() {
 		return btnDespacharRepuesto;
 	}

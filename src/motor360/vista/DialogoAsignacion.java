@@ -21,47 +21,19 @@ import motor360.modelo.Solicitud;
 import motor360.modelo.Tecnico;
 import motor360.modelo.Unidad;
 
-/**
- * Ventana modal para despachar la siguiente solicitud: muestra sus datos y
- * permite elegir la unidad, el técnico y, opcionalmente, el maletín. Se
- * muestran todas las unidades y todos los técnicos con su estado, para que
- * el modelo sea quien valide las reglas de negocio y explique por qué un
- * recurso no puede asignarse.
- *
- * @author Reynel Felipe Amezquita Puentes
- * @author Nancy Gabriela Jaimes Luna
- * @author Cristian Camilo Velosa Ortiz
- * @version 1.0
- */
 public class DialogoAsignacion extends JDialog {
-
-	/** Versión de serialización de la clase. */
 	private static final long serialVersionUID = 1L;
 
-	/** Selector de la unidad. */
 	private final JComboBox<Unidad> cmbUnidad;
 
-	/** Selector del técnico. */
 	private final JComboBox<Tecnico> cmbTecnico;
 
-	/** Selector del maletín. */
 	private final JComboBox<Maletin> cmbMaletin;
 
-	/** Casilla para indicar si se usa maletín. */
 	private final JCheckBox chkMaletin;
 
-	/** Indica si el usuario confirmó el despacho. */
 	private boolean confirmado;
 
-	/**
-	 * Construye el diálogo para una solicitud.
-	 *
-	 * @param propietario ventana principal
-	 * @param solicitud   solicitud que se va a despachar
-	 * @param unidades    todas las unidades registradas
-	 * @param tecnicos    todos los técnicos registrados
-	 * @param maletines   maletines disponibles
-	 */
 	public DialogoAsignacion(JFrame propietario, Solicitud solicitud, Secuencia<Unidad> unidades,
 			Secuencia<Tecnico> tecnicos, Secuencia<Maletin> maletines) {
 		super(propietario, "Despachar " + solicitud.getCodigo(), true);
@@ -141,38 +113,18 @@ public class DialogoAsignacion extends JDialog {
 		setLocationRelativeTo(propietario);
 	}
 
-	/**
-	 * Indica si el usuario confirmó el despacho.
-	 *
-	 * @return {@code true} si pulsó Despachar
-	 */
 	public boolean isConfirmado() {
 		return confirmado;
 	}
 
-	/**
-	 * Obtiene la unidad elegida.
-	 *
-	 * @return unidad seleccionada, o {@code null}
-	 */
 	public Unidad getUnidad() {
 		return (Unidad) cmbUnidad.getSelectedItem();
 	}
 
-	/**
-	 * Obtiene el técnico elegido.
-	 *
-	 * @return técnico seleccionado, o {@code null}
-	 */
 	public Tecnico getTecnico() {
 		return (Tecnico) cmbTecnico.getSelectedItem();
 	}
 
-	/**
-	 * Obtiene el maletín elegido, si se marcó la casilla.
-	 *
-	 * @return maletín seleccionado, o {@code null} si no se usa
-	 */
 	public Maletin getMaletin() {
 		return chkMaletin.isSelected() ? (Maletin) cmbMaletin.getSelectedItem() : null;
 	}

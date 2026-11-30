@@ -1,29 +1,9 @@
 package motor360.modelo;
 
-/**
- * Carga un conjunto de datos de demostración para que el sistema pueda
- * probarse desde el primer momento: unidades, técnicos, clientes, maletines,
- * repuestos y algunas solicitudes en espera. Todos los nombres son ficticios.
- *
- * @author Reynel Felipe Amezquita Puentes
- * @author Nancy Gabriela Jaimes Luna
- * @author Cristian Camilo Velosa Ortiz
- * @version 1.0
- */
 public final class DatosIniciales {
-
-	/**
-	 * Constructor privado: la clase solo ofrece métodos estáticos.
-	 */
 	private DatosIniciales() {
 	}
 
-	/**
-	 * Registra los datos de demostración en el centro de control y luego
-	 * consolida el historial, para que estos registros no puedan deshacerse.
-	 *
-	 * @param centro centro de control donde se cargan los datos
-	 */
 	public static void cargar(CentroControl centro) {
 		try {
 			centro.registrarUnidad("GRU-101", TipoUnidad.GRUA, Zona.NORTE, NivelDisponibilidad.ALTO);

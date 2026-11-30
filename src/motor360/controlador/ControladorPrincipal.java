@@ -32,39 +32,15 @@ import motor360.vista.PanelUnidades;
 import motor360.vista.PanelClientes;
 import motor360.vista.VentanaPrincipal;
 
-/**
- * Controlador del patrón MVC. Escucha los eventos de la vista, toma los datos
- * que el usuario ingresó, invoca las operaciones del modelo y, según el
- * resultado, actualiza la vista o muestra el mensaje de error. Ni la vista
- * conoce las reglas de negocio ni el modelo conoce la interfaz gráfica: el
- * controlador es el puente entre los dos.
- *
- * @author Reynel Felipe Amezquita Puentes
- * @author Nancy Gabriela Jaimes Luna
- * @author Cristian Camilo Velosa Ortiz
- * @version 1.0
- */
 public class ControladorPrincipal {
-
-	/** Formato del reloj del tablero. */
 	private static final DateTimeFormatter FORMATO_RELOJ = DateTimeFormatter.ofPattern("yyyy-MM-dd  HH:mm:ss");
 
-	/** Modelo del sistema. */
 	private final CentroControl modelo;
 
-	/** Ventana principal de la vista. */
 	private final VentanaPrincipal vista;
 
-	/** Temporizador que actualiza el tablero cada segundo. */
 	private final Timer reloj;
 
-	/**
-	 * Conecta el modelo con la vista, registra los eventos y muestra los datos
-	 * iniciales.
-	 *
-	 * @param modelo modelo del sistema
-	 * @param vista  ventana principal
-	 */
 	public ControladorPrincipal(CentroControl modelo, VentanaPrincipal vista) {
 		this.modelo = modelo;
 		this.vista = vista;
@@ -74,17 +50,11 @@ public class ControladorPrincipal {
 		reloj = new Timer(1000, e -> actualizarTablero());
 	}
 
-	/**
-	 * Muestra la ventana y arranca el reloj del tablero.
-	 */
 	public void iniciar() {
 		reloj.start();
 		vista.setVisible(true);
 	}
 
-	/**
-	 * Asocia cada botón y opción de menú con la acción que le corresponde.
-	 */
 	private void registrarEventos() {
 		PanelUnidades unidades = vista.getPanelUnidades();
 		unidades.getBtnRegistrar().addActionListener(e -> registrarUnidad());
@@ -133,14 +103,6 @@ public class ControladorPrincipal {
 		});
 	}
 
-	/**
-	 * Ejecuta una acción sobre el modelo. Si tiene éxito, refresca la vista y
-	 * muestra el mensaje en la barra de estado; si incumple una regla de
-	 * negocio, muestra el error al usuario.
-	 *
-	 * @param operacion acción a ejecutar
-	 * @return {@code true} si la acción tuvo éxito
-	 */
 	private boolean ejecutar(Operacion operacion) {
 		try {
 			String mensaje = operacion.ejecutar();
@@ -154,9 +116,6 @@ public class ControladorPrincipal {
 		}
 	}
 
-	/**
-	 * Registra la unidad escrita en el formulario.
-	 */
 	private void registrarUnidad() {
 		PanelUnidades panel = vista.getPanelUnidades();
 		boolean exito = ejecutar(() -> {
@@ -169,9 +128,6 @@ public class ControladorPrincipal {
 		}
 	}
 
-	/**
-	 * Cambia el estatus de la unidad seleccionada.
-	 */
 	private void cambiarEstadoUnidad() {
 		PanelUnidades panel = vista.getPanelUnidades();
 		ejecutar(() -> {
@@ -181,9 +137,6 @@ public class ControladorPrincipal {
 		});
 	}
 
-	/**
-	 * Cambia el nivel de disponibilidad de la unidad seleccionada.
-	 */
 	private void cambiarNivelUnidad() {
 		PanelUnidades panel = vista.getPanelUnidades();
 		ejecutar(() -> {
@@ -193,9 +146,6 @@ public class ControladorPrincipal {
 		});
 	}
 
-	/**
-	 * Registra el técnico escrito en el formulario.
-	 */
 	private void registrarTecnico() {
 		PanelTecnicos panel = vista.getPanelTecnicos();
 		boolean exito = ejecutar(() -> "Técnico registrado: " + modelo.registrarTecnico(panel.getIdentificacion(),
@@ -205,9 +155,6 @@ public class ControladorPrincipal {
 		}
 	}
 
-	/**
-	 * Cambia el estado del técnico seleccionado.
-	 */
 	private void cambiarEstadoTecnico() {
 		PanelTecnicos panel = vista.getPanelTecnicos();
 		ejecutar(() -> {
@@ -216,9 +163,6 @@ public class ControladorPrincipal {
 		});
 	}
 
-	/**
-	 * Registra el cliente escrito en el formulario.
-	 */
 	private void registrarCliente() {
 		PanelClientes panel = vista.getPanelClientes();
 		boolean exito = ejecutar(() -> "Cliente registrado: " + modelo.registrarCliente(panel.getDocumento(),
@@ -228,9 +172,6 @@ public class ControladorPrincipal {
 		}
 	}
 
-	/**
-	 * Registra la solicitud escrita en el formulario.
-	 */
 	private void registrarSolicitud() {
 		PanelSolicitudes panel = vista.getPanelSolicitudes();
 		boolean exito = ejecutar(() -> {
@@ -246,9 +187,6 @@ public class ControladorPrincipal {
 		}
 	}
 
-	/**
-	 * Escala a prioritaria la solicitud regular seleccionada.
-	 */
 	private void escalarSolicitud() {
 		PanelSolicitudes panel = vista.getPanelSolicitudes();
 		ejecutar(() -> {
@@ -258,10 +196,6 @@ public class ControladorPrincipal {
 		});
 	}
 
-	/**
-	 * Abre el diálogo de asignación para la siguiente solicitud en turno y, si
-	 * el usuario confirma, la despacha.
-	 */
 	private void despacharSiguiente() {
 		Solicitud siguiente = modelo.siguienteSolicitud();
 		if (siguiente == null) {
@@ -281,9 +215,6 @@ public class ControladorPrincipal {
 		});
 	}
 
-	/**
-	 * Marca como atendido el servicio activo seleccionado.
-	 */
 	private void marcarAtendida() {
 		PanelServicios panel = vista.getPanelServicios();
 		ejecutar(() -> {
@@ -293,10 +224,6 @@ public class ControladorPrincipal {
 		});
 	}
 
-	/**
-	 * Marca como solucionado el servicio activo seleccionado, previa
-	 * confirmación.
-	 */
 	private void solucionarServicio() {
 		PanelServicios panel = vista.getPanelServicios();
 		Solicitud solicitud = panel.getServicioSeleccionado();
@@ -310,9 +237,6 @@ public class ControladorPrincipal {
 		});
 	}
 
-	/**
-	 * Registra el maletín escrito en el formulario.
-	 */
 	private void registrarMaletin() {
 		PanelInsumos panel = vista.getPanelInsumos();
 		boolean exito = ejecutar(() -> "Maletín registrado: "
@@ -322,9 +246,6 @@ public class ControladorPrincipal {
 		}
 	}
 
-	/**
-	 * Audita el maletín de la cima de la pila de auditoría.
-	 */
 	private void auditarMaletin() {
 		PanelInsumos panel = vista.getPanelInsumos();
 		ejecutar(() -> {
@@ -333,9 +254,6 @@ public class ControladorPrincipal {
 		});
 	}
 
-	/**
-	 * Apila el repuesto escrito en el formulario.
-	 */
 	private void apilarRepuesto() {
 		PanelInsumos panel = vista.getPanelInsumos();
 		boolean exito = ejecutar(() -> "Repuesto apilado: " + modelo.apilarRepuesto(panel.getNombreRepuesto()));
@@ -344,9 +262,6 @@ public class ControladorPrincipal {
 		}
 	}
 
-	/**
-	 * Despacha el repuesto de la cima de la pila.
-	 */
 	private void despacharRepuesto() {
 		ejecutar(() -> {
 			Repuesto repuesto = modelo.despacharRepuesto();
@@ -354,9 +269,6 @@ public class ControladorPrincipal {
 		});
 	}
 
-	/**
-	 * Deshace la última transacción, previa confirmación del supervisor.
-	 */
 	private void deshacer() {
 		if (modelo.getPilaDeshacer().estaVacia()) {
 			vista.mostrarError("No hay transacciones para deshacer.");
@@ -369,9 +281,6 @@ public class ControladorPrincipal {
 		ejecutar(() -> "Se deshizo: " + modelo.deshacer().getDescripcion());
 	}
 
-	/**
-	 * Exporta el reporte CSV con las incidencias solucionadas hoy.
-	 */
 	private void exportarReporte() {
 		File archivo = vista.elegirArchivoCSV("reporte_incidencias_" + LocalDate.now() + ".csv");
 		if (archivo == null) {
@@ -390,10 +299,6 @@ public class ControladorPrincipal {
 		}
 	}
 
-	/**
-	 * Calcula y muestra el puntaje estimado de la solicitud que se está
-	 * digitando, antes de registrarla.
-	 */
 	private void actualizarVistaPrevia() {
 		PanelSolicitudes panel = vista.getPanelSolicitudes();
 		Cliente cliente = panel.getCliente();
@@ -409,9 +314,6 @@ public class ControladorPrincipal {
 				: "ordinaria (cola regular)"));
 	}
 
-	/**
-	 * Vuelve a mostrar todos los datos del modelo en todas las pestañas.
-	 */
 	private void refrescarVista() {
 		vista.getPanelUnidades().mostrarUnidades(modelo.getUnidades());
 		vista.getPanelTecnicos().mostrarTecnicos(modelo.getTecnicos());
@@ -431,9 +333,6 @@ public class ControladorPrincipal {
 		actualizarTablero();
 	}
 
-	/**
-	 * Actualiza el reloj y los indicadores del tablero.
-	 */
 	private void actualizarTablero() {
 		PanelTablero tablero = vista.getPanelTablero();
 		tablero.setReloj("Centro de control  |  " + LocalDateTime.now().format(FORMATO_RELOJ));
@@ -446,11 +345,6 @@ public class ControladorPrincipal {
 				modelo.getPilaAuditoria().tamano(), modelo.getPilaRepuestos().tamano());
 	}
 
-	/**
-	 * Construye el texto que describe la siguiente solicitud en turno.
-	 *
-	 * @return descripción de la siguiente solicitud
-	 */
 	private String textoSiguiente() {
 		Solicitud siguiente = modelo.siguienteSolicitud();
 		if (siguiente == null) {
@@ -461,9 +355,6 @@ public class ControladorPrincipal {
 				+ (siguiente.isPrioritaria() ? " (CRÍTICA)" : " (ordinaria)");
 	}
 
-	/**
-	 * Muestra la información de la aplicación.
-	 */
 	private void mostrarAcercaDe() {
 		vista.mostrarInformacion(VentanaPrincipal.TITULO + "\n\nProyecto final de Ciencias de la Computación I\n"
 				+ "Universidad Distrital Francisco José de Caldas\n\n"
@@ -471,9 +362,6 @@ public class ControladorPrincipal {
 				+ "Cristian Camilo Velosa Ortiz - 20252020066");
 	}
 
-	/**
-	 * Cierra la aplicación, previa confirmación.
-	 */
 	private void salir() {
 		if (vista.confirmar("¿Desea cerrar el centro de control?\nLos datos no se guardan al salir.")) {
 			reloj.stop();

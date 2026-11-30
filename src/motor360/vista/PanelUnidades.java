@@ -17,56 +17,31 @@ import motor360.modelo.TipoUnidad;
 import motor360.modelo.Unidad;
 import motor360.modelo.Zona;
 
-/**
- * Pestaña de gestión de la flota: registro de unidades móviles, inventario
- * completo y cambio de estatus o nivel de disponibilidad.
- *
- * @author Reynel Felipe Amezquita Puentes
- * @author Nancy Gabriela Jaimes Luna
- * @author Cristian Camilo Velosa Ortiz
- * @version 1.0
- */
 public class PanelUnidades extends PanelBase {
-
-	/** Versión de serialización de la clase. */
 	private static final long serialVersionUID = 1L;
 
-	/** Campo de la placa. */
 	private final JTextField txtPlaca;
 
-	/** Selector de la categoría. */
 	private final JComboBox<TipoUnidad> cmbTipo;
 
-	/** Selector de la zona de operación. */
 	private final JComboBox<Zona> cmbZona;
 
-	/** Selector del nivel de disponibilidad. */
 	private final JComboBox<NivelDisponibilidad> cmbNivel;
 
-	/** Botón para registrar la unidad. */
 	private final JButton btnRegistrar;
 
-	/** Selector del nuevo estatus para la unidad seleccionada. */
 	private final JComboBox<EstadoUnidad> cmbNuevoEstado;
 
-	/** Botón para cambiar el estatus. */
 	private final JButton btnCambiarEstado;
 
-	/** Selector del nuevo nivel para la unidad seleccionada. */
 	private final JComboBox<NivelDisponibilidad> cmbNuevoNivel;
 
-	/** Botón para cambiar el nivel. */
 	private final JButton btnCambiarNivel;
 
-	/** Modelo de la tabla de unidades. */
 	private final ModeloTabla<Unidad> modelo;
 
-	/** Tabla de unidades. */
 	private final JTable tabla;
 
-	/**
-	 * Construye la pestaña con su formulario, tabla y acciones.
-	 */
 	public PanelUnidades() {
 		txtPlaca = new JTextField(12);
 		cmbTipo = new JComboBox<>(TipoUnidad.values());
@@ -104,27 +79,14 @@ public class PanelUnidades extends PanelBase {
 		add(acciones, BorderLayout.SOUTH);
 	}
 
-	/**
-	 * Muestra el inventario de unidades.
-	 *
-	 * @param unidades unidades registradas
-	 */
 	public void mostrarUnidades(Secuencia<Unidad> unidades) {
 		modelo.setDatos(unidades);
 	}
 
-	/**
-	 * Obtiene la unidad seleccionada en la tabla.
-	 *
-	 * @return la unidad seleccionada, o {@code null} si no hay selección
-	 */
 	public Unidad getUnidadSeleccionada() {
 		return modelo.getElemento(tabla.getSelectedRow());
 	}
 
-	/**
-	 * Limpia el formulario de registro.
-	 */
 	public void limpiarFormulario() {
 		txtPlaca.setText("");
 		cmbTipo.setSelectedIndex(0);
@@ -133,83 +95,38 @@ public class PanelUnidades extends PanelBase {
 		txtPlaca.requestFocusInWindow();
 	}
 
-	/**
-	 * Obtiene la placa escrita.
-	 *
-	 * @return texto del campo placa
-	 */
 	public String getPlaca() {
 		return txtPlaca.getText();
 	}
 
-	/**
-	 * Obtiene la categoría elegida.
-	 *
-	 * @return categoría seleccionada
-	 */
 	public TipoUnidad getTipo() {
 		return (TipoUnidad) cmbTipo.getSelectedItem();
 	}
 
-	/**
-	 * Obtiene la zona elegida.
-	 *
-	 * @return zona seleccionada
-	 */
 	public Zona getZona() {
 		return (Zona) cmbZona.getSelectedItem();
 	}
 
-	/**
-	 * Obtiene el nivel elegido en el formulario.
-	 *
-	 * @return nivel seleccionado
-	 */
 	public NivelDisponibilidad getNivel() {
 		return (NivelDisponibilidad) cmbNivel.getSelectedItem();
 	}
 
-	/**
-	 * Obtiene el nuevo estatus elegido.
-	 *
-	 * @return estatus seleccionado
-	 */
 	public EstadoUnidad getNuevoEstado() {
 		return (EstadoUnidad) cmbNuevoEstado.getSelectedItem();
 	}
 
-	/**
-	 * Obtiene el nuevo nivel elegido.
-	 *
-	 * @return nivel seleccionado
-	 */
 	public NivelDisponibilidad getNuevoNivel() {
 		return (NivelDisponibilidad) cmbNuevoNivel.getSelectedItem();
 	}
 
-	/**
-	 * Obtiene el botón de registro.
-	 *
-	 * @return botón registrar
-	 */
 	public JButton getBtnRegistrar() {
 		return btnRegistrar;
 	}
 
-	/**
-	 * Obtiene el botón de cambio de estatus.
-	 *
-	 * @return botón cambiar estatus
-	 */
 	public JButton getBtnCambiarEstado() {
 		return btnCambiarEstado;
 	}
 
-	/**
-	 * Obtiene el botón de cambio de nivel.
-	 *
-	 * @return botón cambiar nivel
-	 */
 	public JButton getBtnCambiarNivel() {
 		return btnCambiarNivel;
 	}

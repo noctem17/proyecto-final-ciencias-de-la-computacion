@@ -11,80 +11,43 @@ import motor360.estructuras.ListaEnlazada;
 import motor360.estructuras.Pila;
 import motor360.estructuras.Secuencia;
 
-/**
- * Fachada del modelo: representa el centro de control de Asistencia Motor
- * 360. Contiene todas las estructuras de datos del sistema y es el único
- * lugar donde se modifican los datos, por lo que aquí se validan todas las
- * reglas de negocio.
- * <p>
- * Cada operación que modifica datos se registra como una {@link Transaccion}
- * en la pila de deshacer y como una entrada en la bitácora, para que el
- * supervisor pueda revertir errores de digitación en orden inverso.
- *
- * @author Reynel Felipe Amezquita Puentes
- * @author Nancy Gabriela Jaimes Luna
- * @author Cristian Camilo Velosa Ortiz
- * @version 1.0
- */
 public class CentroControl {
-
-	/** Tipo de registro de bitácora para operaciones normales. */
 	public static final String TIPO_OPERACION = "OPERACIÓN";
 
-	/** Tipo de registro de bitácora para operaciones deshechas. */
 	public static final String TIPO_REVERSION = "REVERSIÓN";
 
-	/** Tipo de registro de bitácora para eventos del sistema. */
 	public static final String TIPO_SISTEMA = "SISTEMA";
 
-	/** Inventario de unidades móviles. */
 	private final ListaEnlazada<Unidad> unidades;
 
-	/** Personal técnico registrado. */
 	private final ListaEnlazada<Tecnico> tecnicos;
 
-	/** Clientes registrados. */
 	private final ListaEnlazada<Cliente> clientes;
 
-	/** Inventario de maletines de respuesta rápida. */
 	private final ListaEnlazada<Maletin> maletines;
 
-	/** Solicitudes ordinarias en espera, en orden de llegada. */
 	private final Cola<Solicitud> colaRegular;
 
-	/** Solicitudes críticas en espera, ordenadas por puntaje. */
 	private final ColaPrioridad<Solicitud> colaPrioritaria;
 
-	/** Rescates en curso: solicitudes asignadas o atendidas. */
 	private final ListaEnlazada<Solicitud> serviciosActivos;
 
-	/** Incidencias solucionadas. */
 	private final ListaEnlazada<Solicitud> serviciosSolucionados;
 
-	/** Maletines usados que esperan auditoría; se revisa primero el último. */
 	private final Pila<Maletin> pilaAuditoria;
 
-	/** Repuestos de alta rotación; se despacha primero el último acomodado. */
 	private final Pila<Repuesto> pilaRepuestos;
 
-	/** Transacciones que pueden deshacerse; la cima es la más reciente. */
 	private final Pila<Transaccion> pilaDeshacer;
 
-	/** Historial de acciones; el primer elemento es el más reciente. */
 	private final ListaEnlazada<RegistroBitacora> bitacora;
 
-	/** Último consecutivo usado para los códigos de solicitud. */
 	private int consecutivoSolicitud;
 
-	/** Último consecutivo usado para los códigos de repuesto. */
 	private int consecutivoRepuesto;
 
-	/** Último turno de llegada asignado. */
 	private long turnoLlegada;
 
-	/**
-	 * Crea un centro de control sin datos.
-	 */
 	public CentroControl() {
 		unidades = new ListaEnlazada<>();
 		tecnicos = new ListaEnlazada<>();
@@ -103,16 +66,6 @@ public class CentroControl {
 		turnoLlegada = 0;
 	}
 
-	/**
-	 * Registra una nueva unidad móvil con un UUID generado automáticamente.
-	 *
-	 * @param placa placa del vehículo, única en el sistema
-	 * @param tipo  categoría de la unidad
-	 * @param zona  zona de operación
-	 * @param nivel nivel de disponibilidad
-	 * @return la unidad registrada
-	 * @throws ReglaNegocioException si falta algún dato o la placa ya existe
-	 */
 	public Unidad registrarUnidad(String placa, TipoUnidad tipo, Zona zona, NivelDisponibilidad nivel)
 			throws ReglaNegocioException {
 		String placaLimpia = textoObligatorio(placa, "placa").toUpperCase();
@@ -129,15 +82,6 @@ public class CentroControl {
 		return unidad;
 	}
 
-	/**
-	 * Cambia manualmente el estatus de una unidad entre disponible y
-	 * mantenimiento. El estatus asignada solo se obtiene al despachar un
-	 * servicio, y una unidad asignada solo se libera al solucionarlo.
-	 *
-	 * @param unidad unidad a modificar
-	 * @param nuevo  nuevo estatus
-	 * @throws ReglaNegocioException si el cambio incumple las reglas
-	 */
 	public void cambiarEstadoUnidad(Unidad unidad, EstadoUnidad nuevo) throws ReglaNegocioException {
 		requerir(unidad, "Debe seleccionar una unidad.");
 		requerir(nuevo, "Debe seleccionar el nuevo estatus.");
@@ -158,13 +102,6 @@ public class CentroControl {
 				() -> unidad.setEstado(anterior));
 	}
 
-	/**
-	 * Cambia el nivel de disponibilidad de una unidad.
-	 *
-	 * @param unidad unidad a modificar
-	 * @param nuevo  nuevo nivel de disponibilidad
-	 * @throws ReglaNegocioException si falta algún dato o el nivel no cambia
-	 */
 	public void cambiarNivelUnidad(Unidad unidad, NivelDisponibilidad nuevo) throws ReglaNegocioException {
 		requerir(unidad, "Debe seleccionar una unidad.");
 		requerir(nuevo, "Debe seleccionar el nuevo nivel de disponibilidad.");
@@ -177,17 +114,6 @@ public class CentroControl {
 				+ " -> " + nuevo, () -> unidad.setNivelDisponibilidad(anterior));
 	}
 
-	/**
-	 * Registra un nuevo técnico.
-	 *
-	 * @param identificacion número de identificación, único en el sistema
-	 * @param nombre         nombre completo
-	 * @param especialidad   área de especialidad
-	 * @param zona           sector de patrullaje
-	 * @return el técnico registrado
-	 * @throws ReglaNegocioException si falta algún dato o la identificación ya
-	 *                               existe
-	 */
 	public Tecnico registrarTecnico(String identificacion, String nombre, Especialidad especialidad, Zona zona)
 			throws ReglaNegocioException {
 		String id = textoObligatorio(identificacion, "identificación");
@@ -203,14 +129,6 @@ public class CentroControl {
 		return tecnico;
 	}
 
-	/**
-	 * Cambia manualmente el estado de un técnico entre libre y fuera de turno.
-	 * El estado en servicio solo se obtiene al despachar un servicio.
-	 *
-	 * @param tecnico técnico a modificar
-	 * @param nuevo   nuevo estado
-	 * @throws ReglaNegocioException si el cambio incumple las reglas
-	 */
 	public void cambiarEstadoTecnico(Tecnico tecnico, EstadoTecnico nuevo) throws ReglaNegocioException {
 		requerir(tecnico, "Debe seleccionar un técnico.");
 		requerir(nuevo, "Debe seleccionar el nuevo estado.");
@@ -231,17 +149,6 @@ public class CentroControl {
 				() -> tecnico.setEstado(anterior));
 	}
 
-	/**
-	 * Registra un nuevo cliente.
-	 *
-	 * @param documento documento o NIT, único en el sistema
-	 * @param nombre    nombre o razón social
-	 * @param telefono  teléfono de contacto
-	 * @param tipo      perfil del cliente
-	 * @return el cliente registrado
-	 * @throws ReglaNegocioException si falta algún dato o el documento ya
-	 *                               existe
-	 */
 	public Cliente registrarCliente(String documento, String nombre, String telefono, TipoCliente tipo)
 			throws ReglaNegocioException {
 		String doc = textoObligatorio(documento, "documento");
@@ -257,14 +164,6 @@ public class CentroControl {
 		return cliente;
 	}
 
-	/**
-	 * Registra un nuevo maletín de respuesta rápida en el almacén.
-	 *
-	 * @param codigo    código del maletín, único en el sistema
-	 * @param contenido descripción del contenido
-	 * @return el maletín registrado
-	 * @throws ReglaNegocioException si falta algún dato o el código ya existe
-	 */
 	public Maletin registrarMaletin(String codigo, String contenido) throws ReglaNegocioException {
 		String cod = textoObligatorio(codigo, "código").toUpperCase();
 		String cont = textoObligatorio(contenido, "contenido");
@@ -277,22 +176,6 @@ public class CentroControl {
 		return maletin;
 	}
 
-	/**
-	 * Registra una solicitud de asistencia. Según la política de prioridad, la
-	 * solicitud entra a la cola regular, que respeta el orden de llegada, o a
-	 * la cola prioritaria, que atiende primero los casos más graves.
-	 *
-	 * @param cliente       cliente que reporta; es obligatorio
-	 * @param tipoIncidente tipo de incidente
-	 * @param zona          zona del incidente
-	 * @param ubicacion     dirección o referencia
-	 * @param descripcion   descripción del incidente
-	 * @param riesgo        nivel de peligro, de 1 a 5
-	 * @param afectacion    afectación vial, de 1 a 5
-	 * @param severidad     gravedad de la avería, de 1 a 5
-	 * @return la solicitud registrada
-	 * @throws ReglaNegocioException si no hay cliente o algún dato es inválido
-	 */
 	public Solicitud registrarSolicitud(Cliente cliente, TipoIncidente tipoIncidente, Zona zona, String ubicacion,
 			String descripcion, int riesgo, int afectacion, int severidad) throws ReglaNegocioException {
 		requerir(cliente, "Toda solicitud debe estar vinculada a un cliente registrado (regla de negocio 7).");
@@ -331,13 +214,6 @@ public class CentroControl {
 		return solicitud;
 	}
 
-	/**
-	 * Escala manualmente una solicitud ordinaria pendiente a la cola
-	 * prioritaria (regla de negocio 11).
-	 *
-	 * @param solicitud solicitud ordinaria a escalar
-	 * @throws ReglaNegocioException si la solicitud no está en la cola regular
-	 */
 	public void escalarSolicitud(Solicitud solicitud) throws ReglaNegocioException {
 		requerir(solicitud, "Debe seleccionar una solicitud de la cola regular.");
 		if (solicitud.getEstado() != EstadoSolicitud.PENDIENTE) {
@@ -363,12 +239,6 @@ public class CentroControl {
 				});
 	}
 
-	/**
-	 * Consulta cuál es la próxima solicitud que debe atenderse: primero las
-	 * prioritarias y, si no hay, la ordinaria más antigua.
-	 *
-	 * @return la siguiente solicitud, o {@code null} si no hay pendientes
-	 */
 	public Solicitud siguienteSolicitud() {
 		if (!colaPrioritaria.estaVacia()) {
 			return colaPrioritaria.verFrente();
@@ -376,17 +246,6 @@ public class CentroControl {
 		return colaRegular.verFrente();
 	}
 
-	/**
-	 * Despacha la siguiente solicitud asignándole unidad, técnico y,
-	 * opcionalmente, un maletín. La solicitud sale de su cola y pasa a los
-	 * servicios activos.
-	 *
-	 * @param solicitud solicitud a despachar; debe ser la siguiente en turno
-	 * @param unidad    unidad que atenderá el servicio
-	 * @param tecnico   técnico que atenderá el servicio
-	 * @param maletin   maletín de respuesta rápida, o {@code null} si no se usa
-	 * @throws ReglaNegocioException si algún recurso no puede asignarse
-	 */
 	public void asignarRecursos(Solicitud solicitud, Unidad unidad, Tecnico tecnico, Maletin maletin)
 			throws ReglaNegocioException {
 		requerir(solicitud, "No hay solicitudes pendientes por despachar.");
@@ -453,14 +312,6 @@ public class CentroControl {
 				});
 	}
 
-	/**
-	 * Marca un servicio activo como atendido, es decir, el técnico ya está
-	 * atendiendo el incidente en el sitio.
-	 *
-	 * @param solicitud servicio activo
-	 * @throws ReglaNegocioException si la solicitud no tiene recursos o no
-	 *                               está asignada
-	 */
 	public void marcarAtendida(Solicitud solicitud) throws ReglaNegocioException {
 		requerir(solicitud, "Debe seleccionar un servicio activo.");
 		if (!solicitud.tieneRecursosAsignados()) {
@@ -475,14 +326,6 @@ public class CentroControl {
 				() -> solicitud.setEstado(EstadoSolicitud.ASIGNADA));
 	}
 
-	/**
-	 * Cierra un servicio atendido: la solicitud sale del flujo de servicios
-	 * activos (regla de negocio 9), la unidad y el técnico quedan libres y el
-	 * maletín usado se apila en la estación de auditoría.
-	 *
-	 * @param solicitud servicio atendido
-	 * @throws ReglaNegocioException si el servicio no ha sido atendido
-	 */
 	public void solucionarServicio(Solicitud solicitud) throws ReglaNegocioException {
 		requerir(solicitud, "Debe seleccionar un servicio activo.");
 		if (solicitud.getEstado() != EstadoSolicitud.ATENDIDA) {
@@ -525,17 +368,6 @@ public class CentroControl {
 				});
 	}
 
-	/**
-	 * Audita el maletín que está en la cima de la pila de auditoría, es decir,
-	 * el último que llegó. Si se indica, se reemplaza una pieza tomando el
-	 * repuesto de la cima de la pila de repuestos. El maletín vuelve al
-	 * almacén como disponible.
-	 *
-	 * @param reemplazarPieza {@code true} si hay que reemplazar una pieza
-	 * @return el maletín auditado
-	 * @throws ReglaNegocioException si no hay maletines por auditar o no hay
-	 *                               repuestos para el reemplazo
-	 */
 	public Maletin auditarSiguienteMaletin(boolean reemplazarPieza) throws ReglaNegocioException {
 		if (pilaAuditoria.estaVacia()) {
 			throw new ReglaNegocioException("No hay maletines esperando auditoría.");
@@ -563,13 +395,6 @@ public class CentroControl {
 		return maletin;
 	}
 
-	/**
-	 * Acomoda un repuesto de alta rotación en la cima de la pila de repuestos.
-	 *
-	 * @param nombre nombre del repuesto
-	 * @return el repuesto acomodado
-	 * @throws ReglaNegocioException si el nombre está vacío
-	 */
 	public Repuesto apilarRepuesto(String nombre) throws ReglaNegocioException {
 		String nombreLimpio = textoObligatorio(nombre, "nombre del repuesto");
 		consecutivoRepuesto++;
@@ -579,13 +404,6 @@ public class CentroControl {
 		return repuesto;
 	}
 
-	/**
-	 * Despacha el repuesto de la cima de la pila, es decir, el último que fue
-	 * acomodado.
-	 *
-	 * @return el repuesto despachado
-	 * @throws ReglaNegocioException si la pila de repuestos está vacía
-	 */
 	public Repuesto despacharRepuesto() throws ReglaNegocioException {
 		if (pilaRepuestos.estaVacia()) {
 			throw new ReglaNegocioException("No hay repuestos para despachar.");
@@ -595,13 +413,6 @@ public class CentroControl {
 		return repuesto;
 	}
 
-	/**
-	 * Deshace la última transacción ejecutada. Llamadas sucesivas retroceden
-	 * paso a paso en el orden inverso en que se realizaron las operaciones.
-	 *
-	 * @return la transacción deshecha
-	 * @throws ReglaNegocioException si no hay transacciones por deshacer
-	 */
 	public Transaccion deshacer() throws ReglaNegocioException {
 		if (pilaDeshacer.estaVacia()) {
 			throw new ReglaNegocioException("No hay transacciones para deshacer.");
@@ -612,26 +423,11 @@ public class CentroControl {
 		return transaccion;
 	}
 
-	/**
-	 * Vacía la pila de deshacer, para que las operaciones previas no puedan
-	 * revertirse. Se usa después de cargar los datos de demostración.
-	 *
-	 * @param motivo descripción que queda en la bitácora
-	 */
 	public void consolidarHistorial(String motivo) {
 		pilaDeshacer.vaciar();
 		bitacora.agregarAlInicio(new RegistroBitacora(TIPO_SISTEMA, motivo));
 	}
 
-	/**
-	 * Exporta a un archivo CSV todas las incidencias solucionadas en el día de
-	 * hoy.
-	 *
-	 * @param archivo archivo de destino
-	 * @return número de incidencias exportadas
-	 * @throws ReglaNegocioException si no hay incidencias solucionadas hoy
-	 * @throws IOException           si no se puede escribir el archivo
-	 */
 	public int exportarReporteDiario(File archivo) throws ReglaNegocioException, IOException {
 		requerir(archivo, "Debe indicar el archivo de destino.");
 		ListaEnlazada<Solicitud> deHoy = solucionadasDelDia(LocalDate.now());
@@ -644,232 +440,100 @@ public class CentroControl {
 		return deHoy.tamano();
 	}
 
-	/**
-	 * Obtiene las incidencias solucionadas en una fecha.
-	 *
-	 * @param fecha día consultado
-	 * @return lista con las incidencias solucionadas ese día
-	 */
 	public ListaEnlazada<Solicitud> solucionadasDelDia(LocalDate fecha) {
 		return serviciosSolucionados
 				.filtrar(s -> s.getFechaSolucion() != null && s.getFechaSolucion().toLocalDate().equals(fecha));
 	}
 
-	/**
-	 * Obtiene las unidades listas para un nuevo despacho.
-	 *
-	 * @return lista de unidades disponibles
-	 */
 	public ListaEnlazada<Unidad> unidadesDisponibles() {
 		return unidades.filtrar(u -> u.getEstado() == EstadoUnidad.DISPONIBLE);
 	}
 
-	/**
-	 * Obtiene los técnicos libres y sin servicio activo.
-	 *
-	 * @return lista de técnicos disponibles
-	 */
 	public ListaEnlazada<Tecnico> tecnicosDisponibles() {
 		return tecnicos.filtrar(t -> t.getEstado() == EstadoTecnico.DISPONIBLE && !t.tieneServicioActivo());
 	}
 
-	/**
-	 * Obtiene los maletines que están en el almacén.
-	 *
-	 * @return lista de maletines disponibles
-	 */
 	public ListaEnlazada<Maletin> maletinesDisponibles() {
 		return maletines.filtrar(m -> m.getEstado() == EstadoMaletin.DISPONIBLE);
 	}
 
-	/**
-	 * Cuenta las unidades que tienen un estatus.
-	 *
-	 * @param estado estatus buscado
-	 * @return cantidad de unidades con ese estatus
-	 */
 	public int contarUnidades(EstadoUnidad estado) {
 		return unidades.contar(u -> u.getEstado() == estado);
 	}
 
-	/**
-	 * Cuenta los técnicos que tienen un estado.
-	 *
-	 * @param estado estado buscado
-	 * @return cantidad de técnicos con ese estado
-	 */
 	public int contarTecnicos(EstadoTecnico estado) {
 		return tecnicos.contar(t -> t.getEstado() == estado);
 	}
 
-	/**
-	 * Busca una unidad por su placa.
-	 *
-	 * @param placa placa buscada
-	 * @return la unidad, o {@code null} si no existe
-	 */
 	public Unidad buscarUnidadPorPlaca(String placa) {
 		return unidades.buscar(u -> u.getPlaca().equalsIgnoreCase(placa));
 	}
 
-	/**
-	 * Busca un técnico por su identificación.
-	 *
-	 * @param identificacion identificación buscada
-	 * @return el técnico, o {@code null} si no existe
-	 */
 	public Tecnico buscarTecnico(String identificacion) {
 		return tecnicos.buscar(t -> t.getIdentificacion().equals(identificacion));
 	}
 
-	/**
-	 * Busca un cliente por su documento.
-	 *
-	 * @param documento documento buscado
-	 * @return el cliente, o {@code null} si no existe
-	 */
 	public Cliente buscarCliente(String documento) {
 		return clientes.buscar(c -> c.getDocumento().equals(documento));
 	}
 
-	/**
-	 * Busca un maletín por su código.
-	 *
-	 * @param codigo código buscado
-	 * @return el maletín, o {@code null} si no existe
-	 */
 	public Maletin buscarMaletin(String codigo) {
 		return maletines.buscar(m -> m.getCodigo().equalsIgnoreCase(codigo));
 	}
 
-	/**
-	 * Obtiene el inventario de unidades en modo de solo lectura.
-	 *
-	 * @return secuencia de unidades
-	 */
 	public Secuencia<Unidad> getUnidades() {
 		return unidades;
 	}
 
-	/**
-	 * Obtiene el personal técnico en modo de solo lectura.
-	 *
-	 * @return secuencia de técnicos
-	 */
 	public Secuencia<Tecnico> getTecnicos() {
 		return tecnicos;
 	}
 
-	/**
-	 * Obtiene los clientes en modo de solo lectura.
-	 *
-	 * @return secuencia de clientes
-	 */
 	public Secuencia<Cliente> getClientes() {
 		return clientes;
 	}
 
-	/**
-	 * Obtiene el inventario de maletines en modo de solo lectura.
-	 *
-	 * @return secuencia de maletines
-	 */
 	public Secuencia<Maletin> getMaletines() {
 		return maletines;
 	}
 
-	/**
-	 * Obtiene la cola de solicitudes ordinarias en modo de solo lectura.
-	 *
-	 * @return secuencia en orden de llegada
-	 */
 	public Secuencia<Solicitud> getColaRegular() {
 		return colaRegular;
 	}
 
-	/**
-	 * Obtiene la cola de solicitudes prioritarias en modo de solo lectura.
-	 *
-	 * @return secuencia ordenada por prioridad
-	 */
 	public Secuencia<Solicitud> getColaPrioritaria() {
 		return colaPrioritaria;
 	}
 
-	/**
-	 * Obtiene los servicios activos en modo de solo lectura.
-	 *
-	 * @return secuencia de servicios activos
-	 */
 	public Secuencia<Solicitud> getServiciosActivos() {
 		return serviciosActivos;
 	}
 
-	/**
-	 * Obtiene las incidencias solucionadas en modo de solo lectura.
-	 *
-	 * @return secuencia de incidencias solucionadas
-	 */
 	public Secuencia<Solicitud> getServiciosSolucionados() {
 		return serviciosSolucionados;
 	}
 
-	/**
-	 * Obtiene la pila de maletines en auditoría en modo de solo lectura.
-	 *
-	 * @return secuencia desde la cima
-	 */
 	public Secuencia<Maletin> getPilaAuditoria() {
 		return pilaAuditoria;
 	}
 
-	/**
-	 * Obtiene la pila de repuestos en modo de solo lectura.
-	 *
-	 * @return secuencia desde la cima
-	 */
 	public Secuencia<Repuesto> getPilaRepuestos() {
 		return pilaRepuestos;
 	}
 
-	/**
-	 * Obtiene la pila de transacciones que se pueden deshacer en modo de solo
-	 * lectura.
-	 *
-	 * @return secuencia desde la transacción más reciente
-	 */
 	public Secuencia<Transaccion> getPilaDeshacer() {
 		return pilaDeshacer;
 	}
 
-	/**
-	 * Obtiene el historial de acciones en modo de solo lectura.
-	 *
-	 * @return secuencia desde la acción más reciente
-	 */
 	public Secuencia<RegistroBitacora> getBitacora() {
 		return bitacora;
 	}
 
-	/**
-	 * Guarda una operación en la pila de deshacer y en la bitácora.
-	 *
-	 * @param descripcion descripción de la operación
-	 * @param reversion   instrucciones para revertirla
-	 */
 	private void registrarTransaccion(String descripcion, Reversion reversion) {
 		pilaDeshacer.apilar(new Transaccion(descripcion, reversion));
 		bitacora.agregarAlInicio(new RegistroBitacora(TIPO_OPERACION, descripcion));
 	}
 
-	/**
-	 * Verifica que un texto obligatorio tenga contenido.
-	 *
-	 * @param valor texto ingresado
-	 * @param campo nombre del campo, para el mensaje de error
-	 * @return el texto sin espacios al inicio ni al final
-	 * @throws ReglaNegocioException si el texto está vacío
-	 */
 	private String textoObligatorio(String valor, String campo) throws ReglaNegocioException {
 		if (valor == null || valor.trim().isEmpty()) {
 			throw new ReglaNegocioException("El campo " + campo + " es obligatorio.");
@@ -877,13 +541,6 @@ public class CentroControl {
 		return valor.trim();
 	}
 
-	/**
-	 * Verifica que un dato obligatorio no sea nulo.
-	 *
-	 * @param objeto  dato a verificar
-	 * @param mensaje mensaje de error si el dato es nulo
-	 * @throws ReglaNegocioException si el dato es nulo
-	 */
 	private void requerir(Object objeto, String mensaje) throws ReglaNegocioException {
 		if (objeto == null) {
 			throw new ReglaNegocioException(mensaje);

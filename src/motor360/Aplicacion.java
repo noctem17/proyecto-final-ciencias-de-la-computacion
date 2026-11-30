@@ -8,28 +8,10 @@ import motor360.modelo.CentroControl;
 import motor360.modelo.DatosIniciales;
 import motor360.vista.VentanaPrincipal;
 
-/**
- * Punto de entrada del sistema Asistencia Motor 360. Crea el modelo, la vista
- * y el controlador del patrón MVC y los conecta.
- *
- * @author Reynel Felipe Amezquita Puentes
- * @author Nancy Gabriela Jaimes Luna
- * @author Cristian Camilo Velosa Ortiz
- * @version 1.0
- */
 public final class Aplicacion {
-
-	/**
-	 * Constructor privado: la clase solo contiene el método principal.
-	 */
 	private Aplicacion() {
 	}
 
-	/**
-	 * Inicia la aplicación en el hilo de eventos de Swing.
-	 *
-	 * @param args argumentos de la línea de comandos; no se usan
-	 */
 	public static void main(String[] args) {
 		SwingUtilities.invokeLater(() -> {
 			try {
